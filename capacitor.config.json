@@ -1,0 +1,11 @@
+{
+  "appId": "com.shieldx.security",
+  "appName": "ShieldX",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#060911"
+  }
+}

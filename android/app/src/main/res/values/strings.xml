@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ShieldX</string>
+    <string name="title_activity_main">ShieldX</string>
+    <string name="package_name">com.shieldx.security</string>
+    <string name="custom_url_scheme">com.shieldx.security</string>
+</resources>
