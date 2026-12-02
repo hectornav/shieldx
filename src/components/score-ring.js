@@ -22,21 +22,9 @@ export function createScoreRing(score, size = 180, color = 'auto') {
     else color = 'var(--neon-red)';
   }
 
-  const glowColor = score >= 80 
-    ? 'var(--neon-green-glow)' 
-    : score >= 50 
-      ? 'var(--neon-amber-glow)' 
-      : 'var(--neon-red-glow)';
-
   return `
     <div class="score-ring-wrapper" style="width:${size}px;height:${size}px;position:relative;">
-      <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="score-ring-svg">
-        <defs>
-          <filter id="glow-${score}">
-            <feGaussianBlur stdDeviation="3" result="blur" />
-            <feComposite in="SourceGraphic" in2="blur" operator="over" />
-          </filter>
-        </defs>
+      <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="score-ring-svg" aria-hidden="true">
         <!-- Background circle -->
         <circle
           cx="${size/2}" cy="${size/2}" r="${radius}"
@@ -54,17 +42,10 @@ export function createScoreRing(score, size = 180, color = 'auto') {
           stroke-dasharray="${circumference}"
           stroke-dashoffset="${circumference}"
           transform="rotate(-90 ${size/2} ${size/2})"
-          filter="url(#glow-${score})"
           class="score-arc"
           data-target-offset="${offset}"
           data-circumference="${circumference}"
           style="transition: stroke-dashoffset 1.5s cubic-bezier(0.22, 1, 0.36, 1);"
-        />
-        <!-- Center dot glow -->
-        <circle
-          cx="${size/2}" cy="${size/2}" r="4"
-          fill="${color}"
-          opacity="0.3"
         />
       </svg>
       <div class="score-ring-value" style="
@@ -74,8 +55,8 @@ export function createScoreRing(score, size = 180, color = 'auto') {
         text-align:center;
       ">
         <div class="score-number font-display font-black" style="font-size:${size * 0.22}px;color:${color};line-height:1;" data-target="${score}">0</div>
-        <div style="font-size:11px;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-top:4px;">
-          ${score >= 80 ? 'Protegido' : score >= 50 ? 'En Riesgo' : 'Peligro'}
+        <div style="font-size:12px;color:var(--text-secondary);font-weight:600;margin-top:4px;">
+          ${score >= 80 ? 'Verificado' : score >= 50 ? 'Revisar Apps' : 'Apps Externas'}
         </div>
       </div>
     </div>
@@ -94,6 +75,12 @@ export function animateScoreRing(container) {
 
   const targetOffset = parseFloat(arc.dataset.targetOffset);
   const target = parseInt(numberEl.dataset.target);
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    arc.style.strokeDashoffset = targetOffset;
+    numberEl.textContent = target;
+    return;
+  }
 
   // Trigger arc animation
   requestAnimationFrame(() => {

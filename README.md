@@ -1,25 +1,28 @@
-# 🛡️ ShieldX — Seguridad Android
+# 🛡️ ShieldX — Utilidades Android
 
 <p align="center">
   <img src="screenshots/01_dashboard.jpg" width="180" />
-  <img src="screenshots/02_antivirus.jpg" width="180" />
-  <img src="screenshots/05_antivirus_scanning.jpg" width="180" />
-  <img src="screenshots/03_limpieza.jpg" width="180" />
-  <img src="screenshots/07_limpieza_resultados.jpg" width="180" />
-  <img src="screenshots/04_anticlonacion.jpg" width="180" />
+  <img src="screenshots/02_limpieza.jpg" width="180" />
+  <img src="screenshots/04_verificacion.jpg" width="180" />
+  <img src="screenshots/05_optimizacion.jpg" width="180" />
 </p>
 
-**ShieldX** es una aplicación de seguridad integral para Android que utiliza APIs nativas reales para proteger tu dispositivo. Sin datos falsos, sin simulaciones — todo funcional al 100%.
+**ShieldX** es una aplicación de utilidad y gestión para Android que utiliza APIs nativas reales para mostrar información de tu dispositivo. Sin datos falsos, sin simulaciones — todo funcional al 100%.
+
+> ⚠️ **IMPORTANTE**: ShieldX NO es un software antivirus. No detecta virus, malware ni amenazas de seguridad. Es una herramienta de gestión y utilidades. Para protección contra malware, recomendamos Google Play Protect.
 
 ---
 
 ## ✨ Características
 
-### 🔍 Antivirus (Scanner)
-- Escanea **todas las apps instaladas** vía `PackageManager` nativo
-- Detecta apps sin origen Play Store, permisos excesivos y paquetes sospechosos
-- **Desinstalación real** mediante `Intent.ACTION_DELETE` del sistema
-- Revisión de permisos con acceso directo a ajustes de cada app
+### 📋 Analizador de Apps
+- Lista **todas las apps instaladas** vía `PackageManager` nativo
+- Verifica si las apps fueron instaladas desde Google Play Store o desde fuentes externas
+- Revisa los permisos solicitados por cada app y destaca los más sensibles
+- **Desinstalación** mediante `Intent.ACTION_DELETE` del sistema
+- Acceso directo a ajustes de cada app
+
+> ℹ️ **Nota**: El analizador de apps revisa el origen y permisos de las apps. No constituye un motor antivirus ni detección de malware. Para protección contra software malicioso, recomendamos Google Play Protect.
 
 ### 🧹 Limpieza de Archivos
 - Análisis de almacenamiento real vía `StatFs` nativo
@@ -57,14 +60,14 @@ antispamandroid/
 │   ├── main.js                   # Entry point + router
 │   ├── index.css                 # Design system (dark theme, neon accents)
 │   ├── pages/
-│   │   ├── dashboard.js          # Panel principal con puntuación de seguridad
-│   │   ├── scanner.js            # Antivirus — escaneo de apps
+│   │   ├── dashboard.js          # Panel principal con puntuación
+│   │   ├── scanner.js            # Analizador de apps — origen y permisos
 │   │   ├── cleaner.js            # Limpieza de archivos
 │   │   ├── optimizer.js          # Optimización RAM/batería/velocidad
 │   │   ├── shield.js             # Anti-clonación y verificación de seguridad
 │   │   └── settings.js           # Configuración
 │   ├── services/
-│   │   ├── scanner-service.js    # Lógica de escaneo vía plugin nativo
+│   │   ├── scanner-service.js    # Lógica de análisis de apps vía plugin nativo
 │   │   ├── cleaner-service.js    # Limpieza honesta con medición real
 │   │   ├── optimizer-service.js  # Métricas reales (RAM, storage, battery)
 │   │   ├── shield-service.js     # Verificaciones de seguridad reales
@@ -166,7 +169,7 @@ cd android
 ### 2. Crear la app
 1. Ir a **Todas las aplicaciones** → **Crear aplicación**
 2. Rellenar:
-   - **Nombre**: ShieldX — Seguridad Android
+   - **Nombre**: ShieldX — Utilidades Android
    - **Idioma**: Español
    - **Tipo**: Aplicación
    - **Acceso gratuito/de pago**: Gratis
@@ -176,21 +179,26 @@ cd android
 #### Información general
 | Campo | Valor |
 |-------|-------|
-| **Nombre** | ShieldX — Seguridad Android |
-| **Descripción breve** | Protege tu Android: antivirus, limpieza, optimización y anti-clonación con datos 100% reales |
+| **Nombre** | ShieldX — Utilidades Android |
+| **Descripción breve** | Gestiona tus apps, limpia almacenamiento, optimiza RAM y verifica la configuración de tu dispositivo con datos 100% reales |
 | **Categoría** | Herramientas |
 | **Etiqueta de contenido** | PEGI 3 / Everyone |
 
 #### Descripción completa
 ```
-🛡️ ShieldX — La app de seguridad Android que NO miente
+🛡️ ShieldX — Gestor de dispositivo Android
 
-A diferencia de otras apps de seguridad, ShieldX utiliza APIs nativas reales de Android para proteger tu dispositivo. Sin datos falsos, sin simulaciones — resultados honestos al 100%.
+ShieldX utiliza APIs nativas reales de Android para ayudarte a gestionar tu dispositivo. Sin datos falsos, sin simulaciones — resultados honestos al 100%.
 
-🔍 ANTIVIRUS REAL
-• Escanea todas las apps instaladas en tu dispositivo
-• Detecta apps de fuentes desconocidas y permisos sospechosos
+⚠️ AVISO: ShieldX NO es un antivirus. No detecta virus ni malware. Para protección contra software malicioso, usa Google Play Protect.
+
+📋 REVISIÓN DE APPS
+• Revisa todas las apps instaladas en tu dispositivo
+• Comprueba si fueron instaladas desde Google Play o fuentes externas
+• Analiza los permisos solicitados por cada app
 • Desinstalación directa con un toque
+
+⚠️ La revisión de apps verifica el origen y permisos, NO constituye detección de malware.
 
 🧹 LIMPIEZA HONESTA
 • Análisis real del almacenamiento de tu dispositivo
@@ -198,34 +206,39 @@ A diferencia de otras apps de seguridad, ShieldX utiliza APIs nativas reales de 
 • Guía paso a paso para liberar más espacio
 
 ⚡ OPTIMIZACIÓN GENUINA
-• Libera RAM matando procesos en segundo plano
+• Libera RAM cerrando procesos en segundo plano
 • Detecta bloatware preinstalado que consume batería
 • Test de velocidad de internet real
 • Acceso directo al ahorro de batería del sistema
 
-📱 ANTI-CLONACIÓN
-• Verifica la seguridad real de tu dispositivo
+📱 VERIFICACIÓN DE SEGURIDAD
+• Comprueba la configuración de seguridad de tu dispositivo
 • Detecta opciones de desarrollador y USB debug activos
-• Comprueba el bloqueo de pantalla y cifrado
+• Verifica el bloqueo de pantalla y cifrado
 • Historial de cambios en la huella del dispositivo
 
 🔐 PERMISOS TRANSPARENTES
 ShieldX solo pide los permisos necesarios y explica por qué los necesita. Tu privacidad es lo primero.
 
-Desarrollado con ❤️ para usuarios que quieren seguridad real.
+⚠️ AVISO IMPORTANTE
+ShieldX es una herramienta de gestión y utilidades. NO es un software antivirus y NO detecta virus ni malware. Para protección contra software malicioso, recomendamos utilizar Google Play Protect.
+
+Desarrollado con ❤️ para usuarios que quieren información real de su dispositivo.
 ```
 
 ### 4. Recursos gráficos
 
 #### Screenshots
 Las capturas están en la carpeta `screenshots/`:
-- `01_dashboard.jpg` — Panel principal con score 90
-- `02_antivirus.jpg` — Antivirus listo para escanear
+- `01_dashboard.jpg` — Panel principal con score
+- `02_apps.jpg` — Revisor de apps (⚠️ renombrar de 02_antivirus.jpg)
 - `03_limpieza.jpg` — Limpieza de almacenamiento
 - `04_anticlonacion.jpg` — Anti-clonación
-- `05_antivirus_scanning.jpg` — Antivirus escaneando Chrome
-- `06_antivirus_scanning2.jpg` — Escaneo en progreso
-- `07_limpieza_resultados.jpg` — Resultados de limpieza (209.3 GB libres, datos reales)
+- `05_apps_scanning.jpg` — Revisando apps (⚠️ renombrar de 05_antivirus_scanning.jpg)
+- `06_apps_scanning2.jpg` — Revisión en progreso (⚠️ renombrar de 06_antivirus_scanning2.jpg)
+- `07_limpieza_resultados.jpg` — Resultados de limpieza (datos reales)
+
+> ⚠️ **Las capturas deben regenerarse** después de compilar la nueva versión para reflejar la UI actualizada (sin referencias a "antivirus").
 
 > Google Play requiere mínimo **2 capturas** de entre 320px y 3840px por lado.
 
@@ -246,8 +259,8 @@ Las capturas están en la carpeta `screenshots/`:
    ```
 3. Añadir notas de la versión:
    ```
-   v1.0.0 — Lanzamiento inicial
-   • Antivirus con escaneo real de apps instaladas
+   v1.1.0 — Actualización
+   • Analizador de apps: revisa origen y permisos de apps instaladas
    • Optimización de RAM y detección de bloatware
    • Verificación de seguridad del dispositivo
    • Test de velocidad de internet
@@ -263,12 +276,12 @@ En la sección de **Política de privacidad**, debes justificar cada permiso:
 |---------|---------------|
 | `INTERNET` | Test de velocidad y verificación de red |
 | `ACCESS_NETWORK_STATE` | Detectar tipo de conexión |
-| `QUERY_ALL_PACKAGES` | Escanear apps instaladas para detección de amenazas |
-| `REQUEST_DELETE_PACKAGES` | Permitir desinstalación de apps peligrosas |
-| `READ_EXTERNAL_STORAGE` | Escanear APKs en la carpeta de descargas |
+| `QUERY_ALL_PACKAGES` | Listar apps instaladas para revisar su origen y permisos |
+| `REQUEST_DELETE_PACKAGES` | Permitir desinstalación de apps desde la interfaz |
+| `READ_EXTERNAL_STORAGE` | Buscar APKs en la carpeta de descargas |
 | `KILL_BACKGROUND_PROCESSES` | Optimización real de RAM |
 
-> ⚠️ **QUERY_ALL_PACKAGES** requiere una declaración especial en Google Play. Debes completar el formulario de "Uso amplio de paquetes" explicando que tu app es una herramienta de seguridad.
+> ⚠️ **QUERY_ALL_PACKAGES** requiere una declaración especial en Google Play. Debes completar el formulario de "Uso amplio de paquetes" explicando que tu app es una herramienta de gestión que lista apps para que el usuario revise su origen y permisos.
 
 ---
 
@@ -342,3 +355,38 @@ adb install -r android/app/build/outputs/apk/release/app-release.apk
 ## 📄 Licencia
 
 Todos los derechos reservados © 2025 Héctor Navarro Barboza
+
+## Motor antimalware
+
+Todo se ejecuta en el dispositivo; el código nativo está en `android/app/src/main/java/com/shieldx/security/`.
+
+| Pieza | Código | Qué hace |
+|---|---|---|
+| Firmas | `engine/ThreatDb.java` | Paquetes, certificados y hashes de APK maliciosos, dominios C2 |
+| IA local | `engine/MalwareClassifier.java` | Regresión logística sobre permisos, intents y strings del DEX |
+| Escáner | `engine/AppScanner.java` | Combina firmas, IA, accesos especiales activos y heurísticas → veredicto |
+| Tiempo real | `guard/GuardService.java` | Analiza al instalar, vigila cámara/micrófono y nuevos accesos |
+| Filtro de red | `net/ShieldVpnService.java` | VPN local sólo-DNS: bloquea phishing/C2, actividad por app |
+| Estafas | `ai/ScamTextAnalyzer.java`, `ai/ScamNotificationListener.java` | Smishing en SMS y mensajería |
+| LLM local | `ai/LocalLlm.java` | MediaPipe + Qwen2.5 (descarga opcional) para explicar resultados |
+| Diario | `guard/DailyScanJob.java` | Actualiza la base y re-analiza |
+
+### Actualizar la base de amenazas
+
+```bash
+pip install pyyaml
+ABUSE_CH_AUTH_KEY=...  python3 tools/threatdb/build_threat_db.py   # la clave es opcional (hashes de MalwareBazaar)
+git add docs/threatdb android/app/src/main/assets/threatdb && git commit -m "threatdb: actualización" && git push
+```
+
+La app descarga `docs/threatdb/manifest.json` desde GitHub Pages (`https://hectornav.github.io/shieldx/threatdb/`) una vez al día y verifica el SHA-256 de cada fichero.
+
+### Reentrenar el modelo
+
+```bash
+pip install scikit-learn pandas
+curl -L -o drebin215.csv https://ndownloader.figshare.com/files/10391991
+python3 tools/ml/train_malware_model.py --csv drebin215.csv --out android/app/src/main/assets/models/malware_model.json
+```
+
+Después ejecuta `build_threat_db.py` para publicar el modelo nuevo. Cualquier CSV con las mismas columnas sirve. Drebin es de 2010-2012: conviene reentrenar con muestras más recientes (AndroZoo, KronoDroid).

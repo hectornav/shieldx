@@ -13,101 +13,29 @@ export function renderDashboard() {
   page.className = 'page page-content';
   page.id = 'page-dashboard';
 
-  const score = StorageService.getSecurityScore();
+  const score = StorageService.getAppScore();
   const lastScan = StorageService.getLastScan();
-  const lastScanDate = lastScan 
+  const lastScanDate = lastScan
     ? new Date(lastScan.timestamp).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
     : 'Nunca';
 
   page.innerHTML = `
-    <style>
-      .dashboard-header-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-      .settings-btn {
-        width: 44px; height: 44px;
-        border-radius: var(--radius-md);
-        background: var(--bg-glass);
-        border: 1px solid var(--border-subtle);
-        color: var(--text-secondary);
-        display: flex; align-items: center; justify-content: center;
-        cursor: pointer;
-        transition: var(--transition-smooth);
-      }
-      .settings-btn:active { transform: scale(0.92); background: var(--bg-glass-hover); }
-      .settings-btn svg { width: 22px; height: 22px; }
-      .score-section {
-        display: flex; flex-direction: column; align-items: center;
-        margin-top: 24px;
-      }
-      .module-grid {
-        display: flex; flex-direction: column;
-        gap: var(--space-md);
-      }
-      .module-card {
-        display: flex; align-items: center; gap: var(--space-md);
-        cursor: pointer; padding: 18px 20px;
-      }
-      .module-card-icon {
-        width: 48px; height: 48px;
-        border-radius: var(--radius-md);
-        display: flex; align-items: center; justify-content: center;
-        flex-shrink: 0;
-      }
-      .module-card-icon svg { width: 24px; height: 24px; }
-      .module-card-info { flex: 1; }
-      .module-card-info h3 { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
-      .module-card-info p { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
-      .module-card-status { flex-shrink: 0; }
-      .scan-spinner {
-        width: 24px; height: 24px;
-        border: 3px solid var(--bg-surface-2);
-        border-top-color: var(--neon-cyan);
-        border-radius: 50%;
-        animation: spin 0.8s linear infinite;
-      }
-      @keyframes spin { to { transform: rotate(360deg); } }
-      .history-item {
-        display: flex; align-items: center; gap: var(--space-md);
-        padding: 14px 16px;
-        background: var(--bg-glass);
-        border-radius: var(--radius-md);
-        margin-bottom: var(--space-sm);
-        border: 1px solid var(--border-subtle);
-      }
-      .history-item-icon {
-        width: 36px; height: 36px;
-        border-radius: 50%;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 18px; flex-shrink: 0;
-      }
-      .history-item-info { flex: 1; min-width: 0; }
-      .history-item-info .title { font-size: 13px; font-weight: 600; }
-      .history-item-info .date { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-      .history-item-score { font-family: var(--font-display); font-weight: 700; font-size: 16px; }
-      .empty-state { text-align: center; padding: 32px; color: var(--text-muted); }
-      .empty-state-icon { font-size: 40px; margin-bottom: 12px; }
-    </style>
-
     <!-- Header -->
     <div class="dashboard-header-top">
       <div>
-        <h1 class="font-display" style="font-size:28px;font-weight:800;letter-spacing:-0.5px;">
-          Shield<span class="text-cyan">X</span>
-        </h1>
-        <p class="text-muted text-sm" style="margin-top:2px;">Protección Total</p>
+        <h1><img class="brand-logo" src="/logo.svg" width="162" height="40" alt="ShieldX" /></h1>
+        <p class="text-muted text-sm" style="margin-top:2px;">Seguridad en tu dispositivo</p>
       </div>
       <button class="settings-btn" id="btn-settings" aria-label="Configuración">
         ${icons.settings}
       </button>
     </div>
 
-    <!-- Security Score -->
+    <!-- App Score -->
     <div class="score-section" id="score-section">
+      <h2 class="score-heading">Estado de tus apps</h2>
       <div class="score-ring-container">
-        ${createScoreRing(score, 200)}
+        ${createScoreRing(score, 164)}
       </div>
       <p class="text-muted text-sm text-center" style="margin-top:12px;">
         Último escaneo: ${lastScanDate}
@@ -115,10 +43,10 @@ export function renderDashboard() {
     </div>
 
     <!-- Quick Scan Button -->
-    <div style="padding:0 8px;margin-top:20px;" id="qs-btn-area">
+    <div style="margin-top:16px;" id="qs-btn-area">
       <button class="btn btn-primary btn-full" id="btn-quick-scan" style="height:56px;font-size:15px;">
         <span style="display:inline-flex;width:22px;height:22px;">${icons.scan}</span>
-        Escaneo Rápido
+        Escaneo rápido
       </button>
     </div>
 
@@ -127,7 +55,7 @@ export function renderDashboard() {
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
         <div class="scan-spinner"></div>
         <div>
-          <div class="font-bold" id="qs-status">Escaneando...</div>
+          <div class="font-bold" id="qs-status" role="status">Escaneando...</div>
           <div class="text-sm text-muted" id="qs-app">Preparando...</div>
         </div>
       </div>
@@ -137,31 +65,46 @@ export function renderDashboard() {
     </div>
 
     <!-- Quick Scan Result (hidden by default) -->
-    <div class="card" id="quick-scan-result" style="display:none;margin-top:16px;text-align:center;">
-      <div id="qs-result-icon" style="font-size:40px;margin-bottom:8px;">✅</div>
-      <div id="qs-result-text" class="font-bold" style="font-size:16px;">Sin amenazas</div>
+    <div class="card" id="quick-scan-result" role="status" style="display:none;margin-top:16px;text-align:center;">
+      <div id="qs-result-icon" style="width:52px;height:52px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;"></div>
+      <div id="qs-result-text" class="font-bold" style="font-size:16px;">Apps revisadas</div>
       <div id="qs-result-detail" class="text-sm text-muted" style="margin-top:4px;">18 apps analizadas</div>
     </div>
 
     <!-- Module Cards -->
     <div class="module-grid stagger" style="margin-top:24px;">
-      <div class="module-card card" data-page="scanner" id="card-scanner">
-        <div class="module-card-icon" style="background:var(--neon-cyan-dim);color:var(--neon-cyan);">
+      <button type="button" class="module-card card" data-page="protection" id="card-protection">
+        <div class="module-card-icon" style="background:var(--brand-soft);color:var(--brand);">
           ${icons.shield}
         </div>
         <div class="module-card-info">
-          <h3>Antivirus</h3>
-          <p>${lastScan ? `${lastScan.threats} amenazas` : 'Sin escanear'}</p>
+          <h3>Protección</h3>
+          <p>Tiempo real, red, estafas e IA</p>
         </div>
         <div class="module-card-status">
-          <span class="badge ${lastScan && lastScan.threats === 0 ? 'badge-safe' : lastScan ? 'badge-danger' : 'badge-info'}">
-            ${lastScan && lastScan.threats === 0 ? '✓ OK' : lastScan ? '⚠ Riesgo' : 'Pendiente'}
-          </span>
+          <span class="badge badge-info">Abrir</span>
         </div>
-      </div>
+      </button>
 
-      <div class="module-card card" data-page="cleaner" id="card-cleaner">
-        <div class="module-card-icon" style="background:var(--neon-green-dim);color:var(--neon-green);">
+      <button type="button" class="module-card card" data-page="scanner" id="card-scanner">
+        <div class="module-card-icon" style="background:var(--brand-soft);color:var(--brand);">
+          ${icons.scan}
+        </div>
+        <div class="module-card-info">
+          <h3>Analizador de apps</h3>
+          <p>${lastScan ? `${lastScan.apps || lastScan.totalApps || 0} apps revisadas` : 'Sin analizar'}</p>
+        </div>
+        <div class="module-card-status">
+          ${lastScan?.threatList?.length
+            ? `<span class="badge badge-danger">${lastScan.threatList.length} amenaza${lastScan.threatList.length > 1 ? 's' : ''}</span>`
+            : `<span class="badge ${lastScan ? 'badge-safe' : 'badge-info'}">
+            ${lastScan ? `${icons.check} Revisado` : 'Pendiente'}
+          </span>`}
+        </div>
+      </button>
+
+      <button type="button" class="module-card card" data-page="cleaner" id="card-cleaner">
+        <div class="module-card-icon" style="background:var(--brand-soft);color:var(--brand);">
           ${icons.trash}
         </div>
         <div class="module-card-info">
@@ -171,39 +114,52 @@ export function renderDashboard() {
         <div class="module-card-status">
           <span class="badge badge-info">Analizar</span>
         </div>
-      </div>
+      </button>
 
-      <div class="module-card card" data-page="shield" id="card-shield">
-        <div class="module-card-icon" style="background:var(--neon-violet-dim);color:var(--neon-violet);">
-          ${icons.fingerprint}
+      <button type="button" class="module-card card" data-page="shield" id="card-shield">
+        <div class="module-card-icon" style="background:var(--brand-soft);color:var(--brand);">
+          ${icons.settings}
         </div>
         <div class="module-card-info">
-          <h3>Anti-Clonación</h3>
-          <p>Proteger identidad</p>
+          <h3>Verificación</h3>
+          <p>Ajustes del dispositivo</p>
         </div>
         <div class="module-card-status">
-          <span class="badge badge-safe">✓ Seguro</span>
+          <span class="badge badge-info">Verificar</span>
         </div>
-      </div>
+      </button>
 
-      <div class="module-card card" data-page="optimizer" id="card-optimizer">
-        <div class="module-card-icon" style="background:var(--neon-amber-dim);color:var(--neon-amber);">
+      <button type="button" class="module-card card" data-page="optimizer" id="card-optimizer">
+        <div class="module-card-icon" style="background:var(--brand-soft);color:var(--brand);">
           ${icons.bolt}
         </div>
         <div class="module-card-info">
           <h3>Optimización</h3>
-          <p>Velocidad & Batería</p>
+          <p>Rendimiento y batería</p>
         </div>
         <div class="module-card-status">
           <span class="badge badge-info">Ver</span>
         </div>
-      </div>
+      </button>
+
+      <button type="button" class="module-card card" data-page="unused" id="card-unused">
+        <div class="module-card-icon" style="background:var(--brand-soft);color:var(--brand);">
+          ${icons.trash}
+        </div>
+        <div class="module-card-info">
+          <h3>Apps sin usar</h3>
+          <p>Detecta apps olvidadas</p>
+        </div>
+        <div class="module-card-status">
+          <span class="badge badge-info">Revisar</span>
+        </div>
+      </button>
     </div>
 
     <!-- Scan History -->
     <div style="margin-top:28px;">
       <div class="section-header">
-        <h2 class="section-title">Historial Reciente</h2>
+        <h2 class="section-title">Historial reciente</h2>
       </div>
       <div class="history-list" id="history-list">
         ${renderScanHistory()}
@@ -252,16 +208,16 @@ async function runQuickScan(page) {
     const text = page.querySelector('#qs-result-text');
     const detail = page.querySelector('#qs-result-detail');
 
-    if (result.threats === 0) {
-      icon.textContent = '✅';
-      text.textContent = 'Sin amenazas detectadas';
+    if (result.sideloaded === 0) {
+      icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="var(--neon-green)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-5"/></svg>`;
+      text.textContent = 'Todas las apps verificadas';
       text.style.color = 'var(--neon-green)';
     } else {
-      icon.textContent = '⚠️';
-      text.textContent = `${result.threats} amenaza(s) detectada(s)`;
-      text.style.color = 'var(--neon-red)';
+      icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="var(--neon-amber)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+      text.textContent = `${result.sideloaded} app(s) externa(s)`;
+      text.style.color = 'var(--neon-amber)';
     }
-    detail.textContent = `${result.total} apps analizadas`;
+    detail.textContent = `${result.total} apps revisadas`;
 
     // Show btn again after 4 seconds
     setTimeout(() => {
@@ -284,9 +240,9 @@ function renderScanHistory() {
   if (history.length === 0) {
     return `
       <div class="empty-state">
-        <div class="empty-state-icon">🔍</div>
+        <div class="empty-state-icon" style="display:flex;justify-content:center;"><span style="display:inline-flex;width:40px;height:40px;color:var(--text-muted);">${icons.scan}</span></div>
         <p class="text-sm">Aún no has realizado ningún escaneo</p>
-        <p class="text-sm text-muted" style="margin-top:4px;">Toca "Escaneo Rápido" para comenzar</p>
+        <p class="text-sm text-muted" style="margin-top:4px;">Toca "Escaneo rápido" para comenzar</p>
       </div>
     `;
   }
@@ -296,14 +252,17 @@ function renderScanHistory() {
       day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
     });
     const scoreColor = item.score >= 80 ? 'var(--neon-green)' : item.score >= 50 ? 'var(--neon-amber)' : 'var(--neon-red)';
-    const icon = item.threats === 0 ? '🛡️' : '⚠️';
-    const bg = item.threats === 0 ? 'var(--neon-green-dim)' : 'var(--neon-amber-dim)';
+    const hasIssues = (item.review || 0) + (item.sideloaded || 0);
+    const svgIcon = hasIssues === 0
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke="var(--neon-green)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>`
+      : `<svg viewBox="0 0 24 24" fill="none" stroke="var(--neon-amber)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+    const bg = hasIssues === 0 ? 'var(--neon-green-dim)' : 'var(--neon-amber-dim)';
 
     return `
       <div class="history-item">
-        <div class="history-item-icon" style="background:${bg};">${icon}</div>
+        <div class="history-item-icon" style="background:${bg};display:flex;align-items:center;justify-content:center;">${svgIcon}</div>
         <div class="history-item-info">
-          <div class="title">${item.threats === 0 ? 'Sin amenazas' : `${item.threats} amenaza(s)`} · ${item.apps} apps</div>
+          <div class="title">${hasIssues === 0 ? 'Todo verificado' : `${hasIssues} app(s) externa(s)`} · ${item.apps} apps</div>
           <div class="date">${date}</div>
         </div>
         <div class="history-item-score" style="color:${scoreColor};">${item.score}</div>

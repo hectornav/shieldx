@@ -9,6 +9,9 @@ import { renderCleaner } from './pages/cleaner.js';
 import { renderShield } from './pages/shield.js';
 import { renderOptimizer } from './pages/optimizer.js';
 import { renderSettings } from './pages/settings.js';
+import { renderUnused } from './pages/unused-apps.js';
+import { renderProtection } from './pages/protection.js';
+import { EngineService, isNative } from './services/engine-service.js';
 import { createParticles } from './components/particles.js';
 
 // ── State ──
@@ -22,6 +25,8 @@ const pages = {
   shield: renderShield,
   optimizer: renderOptimizer,
   settings: renderSettings,
+  unused: renderUnused,
+  protection: renderProtection,
 };
 
 // ── Navigate ──
@@ -60,7 +65,7 @@ function renderPage() {
       console.error(`Error rendering page ${currentPage}:`, e);
       container.innerHTML = `
         <div style="padding:32px;text-align:center;color:var(--neon-red);">
-          <p style="font-size:40px;">⚠️</p>
+          <p style="font-size:40px;color:var(--neon-amber);">!</p>
           <p style="margin-top:12px;">Error al cargar: ${currentPage}</p>
           <p style="font-size:12px;color:var(--text-muted);margin-top:8px;">${e.message}</p>
         </div>
@@ -74,6 +79,17 @@ function renderPage() {
 function init() {
   createParticles();
   renderPage();
+
+  // Listen for custom navigation events (from pages without circular imports)
+  window.addEventListener('shieldx-navigate', (e) => {
+    navigateTo(e.detail);
+  });
+
+  // Abrir la página indicada al tocar una alerta de ShieldX
+  if (isNative()) {
+    EngineService.consumeLaunchPage().then(p => { if (p) navigateTo(p); });
+    EngineService.onNavigate(p => navigateTo(p));
+  }
 }
 
 document.addEventListener('DOMContentLoaded', init);

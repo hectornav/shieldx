@@ -7,6 +7,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(ShieldXPlugin.class);
+        registerPlugin(ShieldXEnginePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

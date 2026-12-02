@@ -13,62 +13,95 @@
         ul { padding-left: 20px; }
         .date { font-size: 12px; color: #666; margin-bottom: 24px; }
         a { color: #00e5ff; }
+        .disclaimer { background: #1a1a2e; border: 1px solid #333; border-radius: 8px; padding: 16px; margin: 20px 0; }
+        .disclaimer strong { color: #ff9800; }
     </style>
 </head>
 <body>
     <h1>🛡️ Política de Privacidad — ShieldX</h1>
-    <p class="date">Última actualización: 19 de abril de 2025</p>
+    <p class="date">Última actualización: 2 de diciembre de 2026</p>
 
     <p>ShieldX ("la aplicación") es desarrollada por <strong>Héctor Navarro Barboza</strong>. Esta política de privacidad describe cómo la aplicación maneja la información del usuario.</p>
 
-    <h2>1. Información que recopilamos</h2>
-    <p><strong>ShieldX NO recopila, almacena ni transmite datos personales a ningún servidor externo.</strong> Toda la información procesada por la aplicación permanece exclusivamente en el dispositivo del usuario.</p>
-    <p>La aplicación accede a la siguiente información del dispositivo de forma local:</p>
+    <div class="disclaimer">
+        <strong>Resumen:</strong> ShieldX analiza tu dispositivo en busca de malware, stalkerware y estafas <strong>dentro del propio teléfono</strong>. No enviamos tus apps, mensajes, historial de navegación ni ningún dato personal a servidores de ShieldX ni de terceros. Ningún antivirus detecta el 100&nbsp;% de las amenazas: mantén también activado <strong>Google Play Protect</strong>.
+    </div>
+
+    <h2>1. Descripción del servicio</h2>
+    <p>ShieldX es una aplicación de seguridad que permite al usuario:</p>
     <ul>
-        <li>Lista de aplicaciones instaladas (para escaneo de seguridad)</li>
-        <li>Estado de la memoria RAM y almacenamiento</li>
-        <li>Configuración de seguridad del dispositivo (bloqueo de pantalla, opciones de desarrollador)</li>
-        <li>Nivel de batería</li>
-        <li>Archivos APK en la carpeta de Descargas</li>
+        <li>Analizar las apps instaladas y los APK descargados en busca de malware y stalkerware conocidos (firmas de paquete, certificado y archivo) y mediante un modelo de inteligencia artificial que se ejecuta en el dispositivo</li>
+        <li>Detectar apps con accesos especiales activos (accesibilidad, administrador del dispositivo, lectura de notificaciones, superposición) y guiar al usuario para retirarlos y desinstalarlas</li>
+        <li>Protección en tiempo real opcional: análisis de cada app al instalarse y aviso cuando la cámara o el micrófono se usan en segundo plano</li>
+        <li>Filtro de red opcional (VPN local) que bloquea dominios de phishing y servidores de control de malware</li>
+        <li>Detector de estafas opcional en SMS y mensajes</li>
+        <li>Asistente de IA opcional que funciona sin conexión en el dispositivo</li>
+        <li>Consultar almacenamiento, RAM y batería, limpiar archivos y revisar la configuración de seguridad</li>
     </ul>
 
-    <h2>2. Uso de la información</h2>
-    <p>La información se utiliza exclusivamente para:</p>
+    <h2>2. Información que se procesa</h2>
+    <p><strong>ShieldX NO recopila, almacena ni transmite datos personales a ningún servidor externo.</strong> Todo el análisis se realiza localmente. La aplicación accede en el dispositivo a:</p>
     <ul>
-        <li>Detectar posibles amenazas de seguridad en aplicaciones instaladas</li>
-        <li>Mostrar el estado del sistema (RAM, almacenamiento, batería)</li>
-        <li>Identificar aplicaciones preinstaladas innecesarias (bloatware)</li>
-        <li>Verificar la configuración de seguridad del dispositivo</li>
+        <li><strong>Apps instaladas</strong>: nombre, paquete, permisos, origen de instalación, certificado de firma, huella SHA-256 del APK y nombres de clases y métodos de su código, para compararlos con la base de amenazas y con el modelo de IA local</li>
+        <li><strong>Accesos especiales activos</strong>: qué apps tienen accesibilidad, administración del dispositivo, lectura de notificaciones, superposición, teclado o SMS por defecto</li>
+        <li><strong>Uso de cámara y micrófono</strong> (sólo con la protección en tiempo real activada): el momento en que se activan y qué app estaba en primer plano (mediante el acceso de uso, si el usuario lo concede). No se accede al contenido de la cámara ni del audio</li>
+        <li><strong>Consultas DNS</strong> (sólo con el filtro de red activado): el nombre del dominio consultado y la app que lo consulta. No se inspecciona el contenido del tráfico. Las consultas permitidas se reenvían al servidor DNS de tu red, igual que sin ShieldX. Las estadísticas se guardan sólo en memoria y se pierden al reiniciar</li>
+        <li><strong>Texto de notificaciones de apps de mensajería</strong> (sólo si el usuario concede «Acceso a notificaciones» para el detector de estafas): se analiza en el momento y se descarta. Únicamente se guarda en el registro local el veredicto y el remitente</li>
+        <li>Estado de memoria, almacenamiento, batería, red y configuración de seguridad</li>
     </ul>
 
-    <h2>3. Almacenamiento de datos</h2>
+    <h2>3. Conexiones a internet</h2>
+    <p>ShieldX sólo descarga información; nunca sube datos del usuario:</p>
+    <ul>
+        <li><strong>Actualizaciones de la base de amenazas y del modelo de IA</strong> desde <code>hectornav.github.io</code> (una vez al día). La petición no incluye ningún identificador ni dato del dispositivo</li>
+        <li><strong>Modelo de lenguaje opcional</strong> desde <code>huggingface.co</code>, sólo si el usuario lo descarga expresamente</li>
+        <li>Test de velocidad y verificación de IP pública, cuando el usuario los ejecuta</li>
+    </ul>
+
+    <h2>4. Almacenamiento de datos</h2>
     <p>ShieldX almacena datos únicamente en el almacenamiento local del dispositivo (localStorage) para guardar:</p>
     <ul>
         <li>Preferencias de configuración del usuario</li>
-        <li>Historial de escaneos realizados</li>
+        <li>Historial de revisiones de apps realizadas</li>
         <li>Huella digital del dispositivo (para detección de clonación)</li>
+        <li>Registro de eventos de seguridad (instalaciones analizadas, bloqueos, alertas), limitado a los últimos 600 eventos y borrable desde la pantalla Protección</li>
+        <li>Caché de resultados de análisis, base de amenazas y, si se descarga, el modelo de IA</li>
     </ul>
     <p>Estos datos pueden ser eliminados en cualquier momento desde Configuración → "Borrar Todos los Datos".</p>
 
-    <h2>4. Compartición de datos</h2>
+    <h2>5. Compartición de datos</h2>
     <p><strong>ShieldX NO comparte ningún dato con terceros.</strong> No utilizamos servicios de análisis, publicidad ni rastreo de ningún tipo.</p>
 
-    <h2>5. Permisos</h2>
+    <h2>6. Permisos</h2>
     <p>La aplicación solicita los siguientes permisos de Android:</p>
     <ul>
-        <li><strong>INTERNET</strong>: Únicamente para el test de velocidad de red</li>
-        <li><strong>QUERY_ALL_PACKAGES</strong>: Para escanear las aplicaciones instaladas y detectar amenazas</li>
-        <li><strong>KILL_BACKGROUND_PROCESSES</strong>: Para la optimización de RAM</li>
-        <li><strong>READ_EXTERNAL_STORAGE</strong>: Para escanear archivos APK en Descargas</li>
+        <li><strong>QUERY_ALL_PACKAGES</strong>: para analizar todas las apps instaladas en busca de malware (uso antimalware)</li>
+        <li><strong>INTERNET</strong> y <strong>ACCESS_NETWORK_STATE</strong>: para actualizar la base de amenazas, descargar el modelo de IA opcional y detectar el tipo de conexión</li>
+        <li><strong>REQUEST_DELETE_PACKAGES</strong>: para abrir el diálogo de desinstalación de Android (requiere confirmación del usuario)</li>
+        <li><strong>PACKAGE_USAGE_STATS</strong> (concedido por el usuario en Ajustes): para saber qué app está en primer plano cuando se activa la cámara o el micrófono y detectar apps sin usar</li>
+        <li><strong>BIND_VPN_SERVICE</strong> (servicio VPN local, opcional): filtro DNS descrito en el apartado 2</li>
+        <li><strong>BIND_NOTIFICATION_LISTENER_SERVICE</strong> (opcional, concedido por el usuario en Ajustes): detector de estafas</li>
+        <li><strong>FOREGROUND_SERVICE</strong>, <strong>FOREGROUND_SERVICE_SPECIAL_USE</strong> y <strong>POST_NOTIFICATIONS</strong>: para la protección en tiempo real y sus alertas</li>
+        <li><strong>RECEIVE_BOOT_COMPLETED</strong>: para reactivar la protección tras reiniciar el teléfono</li>
+        <li><strong>KILL_BACKGROUND_PROCESSES</strong>: para la optimización de RAM</li>
+        <li><strong>READ_EXTERNAL_STORAGE</strong>: para buscar y analizar archivos APK en la carpeta de Descargas</li>
     </ul>
 
-    <h2>6. Seguridad</h2>
-    <p>Al no transmitir datos fuera del dispositivo, ShieldX minimiza los riesgos de seguridad. Toda la información permanece bajo el control exclusivo del usuario.</p>
+    <h2>7. Seguridad</h2>
+    <p>Al no transmitir datos fuera del dispositivo, ShieldX minimiza los riesgos de seguridad. Las actualizaciones descargadas se verifican con su huella SHA-256 antes de usarse.</p>
 
-    <h2>7. Cambios en esta política</h2>
+    <h2>8. Limitaciones</h2>
+    <ul>
+        <li>Ningún sistema de detección es infalible: ShieldX puede no detectar amenazas nuevas o dar falsos positivos. Revisa siempre las apps antes de eliminarlas</li>
+        <li>Android no permite a ninguna app desinstalar otras sin confirmación: ShieldX abre el diálogo del sistema y guía al usuario</li>
+        <li>El filtro de red no funciona si el usuario usa otra VPN o tiene configurado un «DNS privado» con un proveedor concreto</li>
+        <li>Las fuentes de amenazas son públicas: Echap <em>stalkerware-indicators</em> (CC BY 4.0) y Phishing Army (CC BY-NC 4.0)</li>
+    </ul>
+
+    <h2>9. Cambios en esta política</h2>
     <p>Cualquier cambio en esta política de privacidad se publicará en esta página con una fecha de actualización revisada.</p>
 
-    <h2>8. Contacto</h2>
+    <h2>10. Contacto</h2>
     <p>Si tienes preguntas sobre esta política de privacidad, contacta con:</p>
     <p><strong>Héctor Navarro Barboza</strong><br>
     Email: <a href="mailto:hector@shieldx.app">hector@shieldx.app</a></p>

@@ -1,6 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════
-   ShieldX — Shield Service (100% REAL security checks)
-   Uses native plugin for Settings.Secure, Device, Network
+   ShieldX — Device Verification Service
+   Reads REAL Android system settings via native APIs.
+   Verifies device configuration (locks, developer options,
+   encryption, etc.)
    ═══════════════════════════════════════════════════════════════ */
 
 import { registerPlugin } from '@capacitor/core';
@@ -13,6 +15,8 @@ const ShieldXNative = registerPlugin('ShieldXNative');
 export const ShieldService = {
   /**
    * REAL device fingerprint using Capacitor Device plugin
+   * Compares current hardware info vs previously stored fingerprint
+   * to detect if the app has been moved to a different device.
    */
   async getDeviceFingerprint() {
     const stored = StorageService.getDeviceFingerprint();
@@ -56,35 +60,30 @@ export const ShieldService = {
   },
 
   /**
-   * REAL SIM/network info
+   * REAL network connectivity status using Capacitor Network + native plugin
+   * Only reports what we can actually detect — no fabricated data.
    */
-  async checkSIM() {
-    let countryCode = 'ES';
+  async getConnectivityStatus() {
+    let connectionType = 'Desconocido';
+    let connected = false;
+
     try {
-      const lang = await Device.getLanguageCode();
-      countryCode = lang.value?.split('-')[1]?.toUpperCase() || navigator.language.split('-')[1]?.toUpperCase() || 'ES';
-    } catch {}
+      const ns = await Network.getStatus();
+      connected = ns.connected;
+      connectionType = ns.connected ? (ns.connectionType || 'Desconocido') : 'Sin conexión';
+    } catch {
+      connected = navigator.onLine;
+      connectionType = connected ? 'Desconocido' : 'Sin conexión';
+    }
 
-    const simInfo = {
-      carrier: 'Ver en Ajustes > SIM',
-      countryCode,
-      simState: navigator.onLine ? 'READY' : 'OFFLINE',
-      phoneType: 'GSM',
-      networkType: this._detectNetworkType(),
-      isRoaming: false,
-    };
-
-    const history = StorageService.getSIMHistory();
-    const lastSIM = history.length > 0 ? history[history.length - 1] : null;
-    StorageService.addSIMRecord(simInfo);
-
-    return { ...simInfo, simChanged: false, previousSIM: lastSIM, historyCount: history.length };
+    return { connected, connectionType };
   },
 
   /**
-   * REAL security checks using native Settings.Secure
+   * REAL device checks using native Settings.Secure
+   * Each check reads actual Android system settings.
    */
-  async runSecurityChecks() {
+  async runDeviceChecks() {
     const checks = [];
 
     // Try to get REAL settings from native plugin
@@ -96,87 +95,96 @@ export const ShieldService = {
     if (secStatus) {
       // ── All REAL checks from Android Settings.Secure ──
 
-      // 1. Lock screen
+      // 1. Lock screen — reads KeyguardManager.isDeviceSecure()
       checks.push({
         id: 'lock_screen', name: 'Bloqueo de Pantalla',
         status: secStatus.lockScreenEnabled ? 'safe' : 'danger',
-        detail: secStatus.lockScreenEnabled ? 'Pantalla protegida con PIN/patrón/biometría' : '⚠ Sin bloqueo de pantalla — cualquiera puede acceder',
-        icon: '🔒',
+        detail: secStatus.lockScreenEnabled
+          ? 'Pantalla protegida con PIN/patrón/biometría'
+          : 'Sin bloqueo de pantalla — cualquiera puede acceder al dispositivo',
         actionable: !secStatus.lockScreenEnabled,
-        action: 'openSecuritySettings',
+        action: 'openSystemSettings',
         actionLabel: 'Configurar',
       });
 
-      // 2. Developer options
+      // 2. Developer options — reads Settings.Global.DEVELOPMENT_SETTINGS_ENABLED
       checks.push({
         id: 'developer', name: 'Opciones de Desarrollador',
         status: secStatus.developerOptionsEnabled ? 'warning' : 'safe',
-        detail: secStatus.developerOptionsEnabled ? 'Activadas — recomendamos desactivarlas si no las necesitas' : 'Desactivadas ✓',
-        icon: '🛠️',
+        detail: secStatus.developerOptionsEnabled
+          ? 'Activadas — recomendamos desactivarlas si no las necesitas'
+          : 'Desactivadas — correcto',
         actionable: secStatus.developerOptionsEnabled,
         action: 'openDeveloperSettings',
         actionLabel: 'Desactivar',
       });
 
-      // 3. USB debugging
+      // 3. USB debugging — reads Settings.Global.ADB_ENABLED
       checks.push({
         id: 'usb_debug', name: 'Depuración USB',
         status: secStatus.usbDebuggingEnabled ? 'warning' : 'safe',
-        detail: secStatus.usbDebuggingEnabled ? 'Activa — permite acceso remoto al dispositivo' : 'Desactivada ✓',
-        icon: '🔌',
+        detail: secStatus.usbDebuggingEnabled
+          ? 'Activa — permite acceso al dispositivo por cable USB'
+          : 'Desactivada — correcto',
         actionable: secStatus.usbDebuggingEnabled,
         action: 'openDeveloperSettings',
         actionLabel: 'Desactivar',
       });
 
-      // 4. Unknown sources
+      // 4. Unknown sources — reads Settings.Secure.INSTALL_NON_MARKET_APPS
       checks.push({
         id: 'unknown_sources', name: 'Fuentes Desconocidas',
         status: secStatus.unknownSourcesEnabled ? 'warning' : 'safe',
-        detail: secStatus.unknownSourcesEnabled ? 'Permitido instalar apps de fuera de Play Store' : 'Solo Play Store ✓',
-        icon: '📦',
+        detail: secStatus.unknownSourcesEnabled
+          ? 'Permitido instalar apps de fuera de Play Store'
+          : 'Solo Google Play Store — correcto',
         actionable: secStatus.unknownSourcesEnabled,
-        action: 'openSecuritySettings',
+        action: 'openSystemSettings',
         actionLabel: 'Revisar',
       });
 
-      // 5. Encryption
+      // 5. Encryption — Android 7+ encrypts by default
       checks.push({
         id: 'encryption', name: 'Cifrado del Dispositivo',
         status: secStatus.deviceEncrypted ? 'safe' : 'danger',
-        detail: secStatus.deviceEncrypted ? 'Almacenamiento cifrado ✓' : 'Almacenamiento sin cifrar — tus datos están expuestos',
-        icon: '🔐',
+        detail: secStatus.deviceEncrypted
+          ? 'Almacenamiento cifrado por Android'
+          : 'Almacenamiento sin cifrar — tus datos están expuestos',
       });
 
-      // 6. Security patch
+      // 6. System patch — reads Build.VERSION.SECURITY_PATCH
       if (secStatus.securityPatch) {
         const patchDate = new Date(secStatus.securityPatch);
         const now = new Date();
         const monthsOld = (now.getFullYear() - patchDate.getFullYear()) * 12 + (now.getMonth() - patchDate.getMonth());
         checks.push({
-          id: 'patch', name: 'Parche de Seguridad',
+          id: 'patch', name: 'Parche del Sistema',
           status: monthsOld <= 3 ? 'safe' : monthsOld <= 6 ? 'warning' : 'danger',
-          detail: `Último parche: ${secStatus.securityPatch} (hace ${monthsOld} meses)`,
-          icon: '🔄',
+          detail: `Último parche: ${secStatus.securityPatch} (hace ${monthsOld} mes${monthsOld !== 1 ? 'es' : ''})`,
         });
       }
 
-      // 7. Emulator/Virtual
+      // 7. Emulator/Virtual — reads Device.getInfo().isVirtual
       let isVirtual = false;
       try { const info = await Device.getInfo(); isVirtual = info.isVirtual === true; } catch {}
       checks.push({
-        id: 'emulator', name: 'Detección de Emulador',
+        id: 'emulator', name: 'Dispositivo Físico',
         status: isVirtual ? 'danger' : 'safe',
-        detail: isVirtual ? '⚠ Dispositivo virtual detectado' : 'Dispositivo físico verificado ✓',
-        icon: '📱',
+        detail: isVirtual
+          ? 'Dispositivo virtual/emulador detectado'
+          : 'Dispositivo físico verificado',
       });
 
     } else {
-      // Fallback when native plugin not available (browser)
-      checks.push({ id: 'native', name: 'Plugin Nativo', status: 'warning', detail: 'Ejecuta en Android para verificaciones reales', icon: '📱' });
+      // Fallback when native plugin not available (browser preview)
+      checks.push({
+        id: 'native', name: 'Verificación Nativa',
+        status: 'warning',
+        detail: 'Ejecuta en un dispositivo Android para obtener verificaciones reales',
+      });
     }
 
-    // 8. Network (always works)
+    // 8. Network — uses Capacitor Network plugin (always available)
     let netConnected = false;
     let netType = 'none';
     try {
@@ -189,15 +197,13 @@ export const ShieldService = {
       id: 'network', name: 'Conexión de Red',
       status: netConnected ? 'safe' : 'warning',
       detail: netConnected ? `Conectado vía ${netType}` : 'Sin conexión a internet',
-      icon: '🌐',
     });
 
-    // 9. HTTPS context
+    // 9. HTTPS context — reads window.isSecureContext
     checks.push({
       id: 'secure_context', name: 'Contexto Seguro',
       status: window.isSecureContext ? 'safe' : 'info',
-      detail: window.isSecureContext ? 'App en contexto seguro ✓' : 'Contexto no seguro',
-      icon: '🔒',
+      detail: window.isSecureContext ? 'App ejecutándose en contexto seguro' : 'Contexto no seguro',
     });
 
     // Animate one by one
@@ -217,27 +223,62 @@ export const ShieldService = {
   },
 
   /**
-   * REAL network info
+   * REAL network info — fetches actual public IP, verifies DNS
    */
   async checkNetwork() {
     let connectionType = 'Desconocido';
     let connected = false;
+
+    // Try native plugin for connection type
     try {
-      const ns = await Network.getStatus();
-      connected = ns.connected;
-      connectionType = ns.connected ? ns.connectionType : 'Sin conexión';
+      const netInfo = await ShieldXNative.getNetworkInfo();
+      connected = netInfo.connected;
+      connectionType = netInfo.connectionType || 'Desconocido';
     } catch {
-      connected = navigator.onLine;
-      connectionType = connected ? 'Desconocido' : 'Sin conexión';
+      try {
+        const ns = await Network.getStatus();
+        connected = ns.connected;
+        connectionType = ns.connected ? (ns.connectionType || 'WiFi') : 'Sin conexión';
+      } catch {
+        connected = navigator.onLine;
+        connectionType = connected ? 'Desconocido' : 'Sin conexión';
+      }
+    }
+
+    // Real public IP via ipify
+    let publicIP = 'N/A';
+    if (connected) {
+      try {
+        const r = await Promise.race([
+          fetch('https://api.ipify.org?format=json'),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000)),
+        ]);
+        const data = await r.json();
+        publicIP = data.ip || 'No disponible';
+      } catch {
+        publicIP = 'No disponible';
+      }
+    }
+
+    // DNS check: verify DNS resolution is working
+    let dnsOk = false;
+    if (connected) {
+      try {
+        await Promise.race([
+          fetch('https://dns.google/resolve?name=example.com&type=A'),
+          new Promise((_, reject) => setTimeout(() => reject(), 3000)),
+        ]);
+        dnsOk = true;
+      } catch {
+        dnsOk = false;
+      }
     }
 
     return {
-      connectionType: connectionType.charAt(0).toUpperCase() + connectionType.slice(1),
+      connectionType,
       isSecure: window.isSecureContext === true,
-      publicIP: connected ? 'Disponible (no consultada por privacidad)' : 'N/A',
-      dns: connected ? 'Resolución DNS activa' : 'N/A',
-      proxy: false,
-      vpn: false,
+      publicIP,
+      dns: connected ? (dnsOk ? 'DNS operativo' : 'DNS sin respuesta') : 'N/A',
     };
   },
 
@@ -249,24 +290,13 @@ export const ShieldService = {
   },
 
   /**
-   * Open security settings
+   * Open system settings
    */
-  async openSecuritySettings() {
+  async openSystemSettings() {
     try { await ShieldXNative.openSecuritySettings(); } catch {}
   },
 
   // ── Private Helpers ──
-  _detectNetworkType() {
-    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    if (conn) {
-      if (conn.effectiveType === '4g') return '4G/LTE';
-      if (conn.effectiveType === '3g') return '3G';
-      if (conn.type === 'wifi') return 'WiFi';
-      return conn.effectiveType?.toUpperCase() || '4G';
-    }
-    return navigator.onLine ? 'WiFi' : 'Sin red';
-  },
-
   _getModel() {
     const match = navigator.userAgent.match(/;\s*([^;)]+)\s*Build/);
     return match ? match[1].trim() : 'Dispositivo Android';

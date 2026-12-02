@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
-   ShieldX — Cleaner Service (HONEST Storage Analysis)
-   Only reports what it can ACTUALLY clean
+   ShieldX — Cleaner Service
+   REAL: StatFs storage, own cache, APK scanner in Downloads
    ═══════════════════════════════════════════════════════════════ */
 
 import { registerPlugin } from '@capacitor/core';
@@ -8,23 +8,20 @@ import { registerPlugin } from '@capacitor/core';
 const ShieldXNative = registerPlugin('ShieldXNative');
 
 export const CleanerService = {
+
   /**
-   * Analyze REAL storage — shows real breakdown but only marks
-   * as cleanable what we can actually delete
+   * Analyze REAL storage — StatFs for totals, real cache, real APK scan
    */
   async analyzeStorage(onProgress) {
     const results = {
-      totalStorage: 0,
-      usedStorage: 0,
-      freeStorage: 0,
-      usedPercent: 0,
-      categories: [],
-      cleanableSize: 0,
-      ownCacheMB: 0,
-      isReal: false,
+      totalStorage: 0, usedStorage: 0, freeStorage: 0, usedPercent: 0,
+      categories: [], cleanableSize: 0, ownCacheMB: 0,
+      apkFiles: [], apkTotalMB: 0, isReal: false,
     };
 
-    // Get REAL storage data
+    if (onProgress) onProgress(10, 'Leyendo almacenamiento...');
+
+    // Real storage via StatFs
     try {
       const realStorage = await ShieldXNative.getStorageStats();
       results.totalStorage = realStorage.totalMB;
@@ -39,92 +36,111 @@ export const CleanerService = {
       results.usedPercent = 65;
     }
 
-    // Get REAL cache size (only thing we can actually clean)
+    if (onProgress) onProgress(30, 'Analizando caché...');
+
+    // Real own cache size
     try {
       const cacheInfo = await ShieldXNative.getCacheInfo();
       results.ownCacheMB = cacheInfo.ownCacheMB || 0;
     } catch {}
 
-    // Scan categories — these are REAL proportions for display,
-    // but only ownCache is actually cleanable by us
+    if (onProgress) onProgress(55, 'Buscando APKs...');
+
+    // Real APK scan in Downloads folder
+    try {
+      const apkScan = await ShieldXNative.scanDownloadsForApks();
+      results.apkFiles = apkScan.apks || [];
+      results.apkTotalMB = parseFloat(apkScan.totalSizeMB) || 0;
+    } catch {}
+
+    if (onProgress) onProgress(75, 'Clasificando...');
+
     const usedMB = results.usedStorage;
+
+    // Build categories — estimated proportions for display, real sizes for what we control
     const categories = [
-      { id: 'apps',    name: 'Aplicaciones',     icon: '📱', color: '#FF6D00',            pct: 0.35 },
-      { id: 'media',   name: 'Fotos y Videos',    icon: '🖼️', color: 'var(--neon-cyan)',   pct: 0.25 },
-      { id: 'system',  name: 'Sistema Android',   icon: '⚙️', color: 'var(--text-muted)',  pct: 0.20 },
-      { id: 'docs',    name: 'Documentos y Otros', icon: '📄', color: 'var(--neon-green)', pct: 0.10 },
-      { id: 'cache',   name: 'Caché de ShieldX',  icon: '🗂️', color: 'var(--neon-amber)',  pct: 0,    realSize: results.ownCacheMB },
-      { id: 'other',   name: 'Otros Datos',       icon: '📦', color: 'var(--neon-blue)',   pct: 0.10 },
+      {
+        id: 'apps',   name: 'Aplicaciones',      color: '#FF6D00', pct: 0.35,
+        icon: 'apps',
+        note: 'Gestionar en Ajustes > Aplicaciones',
+      },
+      {
+        id: 'media',  name: 'Fotos y Videos',    color: 'var(--neon-cyan)', pct: 0.25,
+        icon: 'media',
+        note: 'Gestiona en tu Galería',
+      },
+      {
+        id: 'system', name: 'Sistema Android',   color: 'var(--text-muted)', pct: 0.20,
+        icon: 'system',
+        note: 'Gestionado por Android',
+      },
+      {
+        id: 'apks',   name: 'APKs en Descargas', color: 'var(--neon-red)',
+        icon: 'apks',
+        realSize: results.apkTotalMB, cleanable: results.apkTotalMB,
+        note: results.apkFiles.length > 0 ? `${results.apkFiles.length} APK(s) encontrados` : 'Sin APKs',
+        files: results.apkFiles,
+      },
+      {
+        id: 'cache',  name: 'Caché de ShieldX',  color: 'var(--neon-amber)',
+        icon: 'cache',
+        realSize: results.ownCacheMB, cleanable: results.ownCacheMB,
+        note: 'Se puede limpiar ahora',
+      },
+      {
+        id: 'docs',   name: 'Documentos y Otros', color: 'var(--neon-green)', pct: 0.10,
+        icon: 'docs',
+        note: 'Gestiona en tu gestor de archivos',
+      },
     ];
 
-    for (let i = 0; i < categories.length; i++) {
-      const cat = categories[i];
-      await new Promise(r => setTimeout(r, 200 + Math.random() * 300));
-      
-      const percent = Math.round(((i + 1) / categories.length) * 100);
-      if (onProgress) onProgress(percent, `Analizando ${cat.name.toLowerCase()}...`);
-
-      // Size: use real cache size for cache, estimate rest
-      const size = cat.realSize !== undefined ? cat.realSize : Math.round(usedMB * cat.pct);
-      
-      // Only OUR cache is cleanable — we don't have permission to clean other apps
-      const cleanable = cat.id === 'cache' ? results.ownCacheMB : 0;
-
-      results.categories.push({
-        ...cat,
-        size,
-        cleanable,
-      });
-
+    for (const cat of categories) {
+      const size = cat.realSize !== undefined ? cat.realSize : Math.round(usedMB * (cat.pct || 0));
+      const cleanable = cat.cleanable || 0;
+      results.categories.push({ ...cat, size, cleanable });
       results.cleanableSize += cleanable;
     }
 
+    if (onProgress) onProgress(100, 'Listo');
     return results;
   },
 
   /**
-   * Actually clean — ONLY clears our own app cache
-   * Reports the REAL amount freed by checking storage before/after
+   * Clean selected categories — only what we can actually delete
    */
-  async cleanFiles(categoryIds, onProgress) {
-    // Measure storage BEFORE
+  async cleanFiles(categoryIds, apkPaths, onProgress) {
     let beforeFree = 0;
-    try {
-      const before = await ShieldXNative.getStorageStats();
-      beforeFree = before.freeMB;
-    } catch {}
+    try { const b = await ShieldXNative.getStorageStats(); beforeFree = b.freeMB; } catch {}
 
-    if (onProgress) onProgress(30);
+    if (onProgress) onProgress(20);
 
-    // Clear our own cache (the only thing we can do)
-    try {
-      await ShieldXNative.clearOwnCache();
-    } catch {}
+    // Clear own cache
+    if (!categoryIds || categoryIds.includes('cache')) {
+      try { await ShieldXNative.clearOwnCache(); } catch {}
+    }
 
-    await new Promise(r => setTimeout(r, 500));
-    if (onProgress) onProgress(80);
+    // Delete selected APK files
+    if (apkPaths && apkPaths.length > 0) {
+      for (const path of apkPaths) {
+        try { await ShieldXNative.deleteFile({ path }); } catch {}
+      }
+    }
 
-    // Measure storage AFTER to get REAL freed amount
+    await new Promise(r => setTimeout(r, 600));
+    if (onProgress) onProgress(90);
+
+    // Real freed amount = diff in storage
     let afterFree = 0;
-    try {
-      const after = await ShieldXNative.getStorageStats();
-      afterFree = after.freeMB;
-    } catch {}
+    try { const a = await ShieldXNative.getStorageStats(); afterFree = a.freeMB; } catch {}
 
     if (onProgress) onProgress(100);
 
-    const realFreed = Math.max(0, afterFree - beforeFree);
-
-    return { freed: realFreed, isReal: true };
+    return { freed: Math.max(0, afterFree - beforeFree), isReal: true };
   },
 
   formatSize(mb) {
-    if (mb >= 1024) {
-      return `${(mb / 1024).toFixed(1)} GB`;
-    }
-    if (mb < 1) {
-      return `${Math.round(mb * 1024)} KB`;
-    }
+    if (mb >= 1024) return `${(mb / 1024).toFixed(1)} GB`;
+    if (mb < 1) return `${Math.round(mb * 1024)} KB`;
     return `${Math.round(mb)} MB`;
   },
 };

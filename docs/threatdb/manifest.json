@@ -1,0 +1,16 @@
+{
+  "version": "2026.12.02.1217",
+  "files": {
+    "threat_db.json": {
+      "sha256": "2d3e7523d8cc69487f195c45d0b1daffcb05badd3b45f6c76b83956c9a37c434"
+    },
+    "blocklist.txt.gz": {
+      "sha256": "86494895a1dd77f1a6a36d12bc0c89bed22e7e5e1cc27603eb8762dd5edd5bc7",
+      "count": 147951
+    },
+    "malware_model.json": {
+      "sha256": "38e232bbf49f5b6cc2ea9d0afcf62c4d99e0c56c5584061b34ac1695a18eb39d",
+      "version": "2026-12-02-mh100k"
+    }
+  }
+}

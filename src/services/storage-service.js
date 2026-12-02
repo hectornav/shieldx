@@ -35,12 +35,12 @@ export const StorageService = {
     this.set('last_scan', { ...data, timestamp: Date.now() });
   },
 
-  getSecurityScore() {
-    return this.get('security_score', 85);
+  getAppScore() {
+    return this.get('app_score', 85);
   },
 
-  setSecurityScore(score) {
-    this.set('security_score', score);
+  setAppScore(score) {
+    this.set('app_score', score);
   },
 
   getDeviceFingerprint() {
@@ -84,5 +84,31 @@ export const StorageService = {
   updateSettings(partial) {
     const current = this.getSettings();
     this.set('settings', { ...current, ...partial });
+  },
+
+  // ── Permission Snapshots (for change detection) ──
+  getPermissionSnapshot() {
+    return this.get('perm_snapshot', null);
+  },
+
+  setPermissionSnapshot(snapshot) {
+    this.set('perm_snapshot', { data: snapshot, timestamp: Date.now() });
+  },
+
+  // ── Storage History (for usage evolution chart) ──
+  getStorageHistory() {
+    return this.get('storage_history', []);
+  },
+
+  addStorageSnapshot(usedGB, totalGB, freeGB) {
+    const history = this.getStorageHistory();
+    history.push({
+      usedGB: parseFloat(usedGB),
+      totalGB: parseFloat(totalGB),
+      freeGB: parseFloat(freeGB),
+      timestamp: Date.now(),
+    });
+    // Keep last 90 datapoints (~3 months if scanned daily)
+    this.set('storage_history', history.slice(-90));
   },
 };
